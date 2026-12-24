@@ -1,0 +1,10 @@
+{
+  "name": "silent-cinema",
+  "version": "1.0.0",
+  "description": "An ambient study room set in a silent-era cinema: a focus timer, four rooms and a sound mixer.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  }
+}

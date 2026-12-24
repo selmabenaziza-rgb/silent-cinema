@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" data-room="auditorium" data-flicker="on">
+<head>
+  <meta charset="utf-8">
+  <title>Silent Cinema study room</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A quiet place to study, set in a silent-era cinema: a focus timer on the big screen, four rooms and a sound mixer.">
+  <meta name="theme-color" content="#0a2119">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23123b2c'/%3E%3Ccircle cx='16' cy='16' r='12' fill='%23e2c078'/%3E%3Cg fill='%23123b2c'%3E%3Ccircle cx='16' cy='9' r='3'/%3E%3Ccircle cx='22.7' cy='13.8' r='3'/%3E%3Ccircle cx='20.1' cy='21.7' r='3'/%3E%3Ccircle cx='11.9' cy='21.7' r='3'/%3E%3Ccircle cx='9.3' cy='13.8' r='3'/%3E%3Ccircle cx='16' cy='16' r='1.6'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="house" id="house">
+    <div class="scenery" id="scenery" aria-hidden="true">
+      <canvas id="back"></canvas>
+      <canvas id="front"></canvas>
+    </div>
+
+    <header class="top">
+      <h1>Silent Cinema</h1>
+      <p id="today"></p>
+      <div class="top-buttons">
+        <button type="button" id="lights">Lights down</button>
+        <button type="button" id="fullscreen" hidden>Full screen</button>
+        <button type="button" id="open-settings">Settings</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="screen" id="screen" data-look="card" aria-label="Timer">
+        <svg class="leader" viewBox="0 0 400 300" aria-hidden="true">
+          <path d="M0 150H400M200 58V242"/>
+          <circle cx="200" cy="150" r="92"/>
+          <circle cx="200" cy="150" r="82"/>
+        </svg>
+        <svg class="rays" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g id="rays"></g></svg>
+        <div class="card-frame" aria-hidden="true"></div>
+        <p class="part" id="part">Reel 1 of 4</p>
+        <div class="time" id="time" role="timer" aria-label="25 minutes left"></div>
+        <label class="picture">
+          <span class="hidden">What are you working on?</span>
+          <input id="picture" type="text" maxlength="60" autocomplete="off" placeholder="What are you working on?">
+        </label>
+        <p class="note" id="note"></p>
+        <div class="reels" id="reels" aria-hidden="true"></div>
+        <div class="grain" id="grain" aria-hidden="true"></div>
+      </section>
+    </main>
+
+    <p class="notice" id="notice" role="status"></p>
+
+    <footer class="console">
+      <div class="rooms" id="rooms" role="group" aria-label="Rooms">
+        <button type="button" data-room="auditorium">Auditorium</button>
+        <button type="button" data-room="cafe">Rain café</button>
+        <button type="button" data-room="booth">Booth</button>
+        <button type="button" data-room="rooftop">Rooftop</button>
+      </div>
+
+      <div class="transport" role="group" aria-label="Timer controls">
+        <button type="button" id="rewind">Rewind</button>
+        <button type="button" id="main" class="main">Start reel</button>
+        <button type="button" id="skip">Skip</button>
+      </div>
+
+      <div class="sound" role="group" aria-label="Sound">
+        <button type="button" id="sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+          <span id="sound-label">Play sound</span>
+        </button>
+        <button type="button" id="open-mixer" aria-expanded="false" aria-controls="mixer">Mixer</button>
+      </div>
+
+      <section class="mixer" id="mixer" aria-label="Mixer" hidden>
+        <div class="fader overall"><label for="master">Volume</label><input id="master" type="range" min="0" max="100"></div>
+        <div id="faders"></div>
+        <button type="button" id="restore-mix">Restore this room's mix</button>
+      </section>
+    </footer>
+  </div>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form method="dialog">
+      <h2 id="settings-title">Settings</h2>
+      <div class="numbers">
+        <label for="focus">Reel<small>minutes</small></label><input id="focus" type="number" inputmode="numeric" min="1" max="180">
+        <label for="short">Intermission<small>minutes</small></label><input id="short" type="number" inputmode="numeric" min="1" max="180">
+        <label for="long">Long intermission<small>minutes</small></label><input id="long" type="number" inputmode="numeric" min="1" max="180">
+        <label for="reelsPerSet">Reels before a long one</label><input id="reelsPerSet" type="number" inputmode="numeric" min="1" max="12">
+      </div>
+      <label class="check"><input id="autoContinue" type="checkbox"> Start the next part by itself</label>
+      <label class="check"><input id="bell" type="checkbox"> Ring the bell when a part ends</label>
+      <label class="check"><input id="flicker" type="checkbox"> Old film grain and wobble</label>
+      <h3>Keyboard</h3>
+      <dl class="keys">
+        <div><dt>Space</dt><dd>Start or pause</dd></div>
+        <div><dt>1 to 4</dt><dd>Change room</dd></div>
+        <div><dt>M</dt><dd>Sound on or off</dd></div>
+        <div><dt>L</dt><dd>Lights down</dd></div>
+        <div><dt>N</dt><dd>Skip</dd></div>
+        <div><dt>R</dt><dd>Rewind</dd></div>
+        <div><dt>F</dt><dd>Full screen</dd></div>
+      </dl>
+      <button class="main" value="done">Done</button>
+    </form>
+  </dialog>
+
+  <noscript>Silent Cinema needs JavaScript to run its timer and sound.</noscript>
+  <script src="js/timer.js"></script>
+  <script src="js/sounds.js"></script>
+  <script src="js/mixer.js"></script>
+  <script src="js/rooms.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
